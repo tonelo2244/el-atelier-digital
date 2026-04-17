@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gestor de notas personales con etiquetas">
+    <title>El Atelier Digital - Gestor de Notas</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header" role="banner">
+            <div class="header__brand">
+                <h1 class="header__logo">Rincón de Ideas</h1>
+            </div>
+
+            <div class="header__search">
+                <label for="search-input" class="search">
+                    <span class="search__icon" aria-hidden="true">&#128269;</span>
+                    <input
+                        type="search"
+                        id="search-input"
+                        class="search__input"
+                        placeholder="Buscar ideas, notas o proyectos..."
+                        autocomplete="off"
+                    >
+                </label>
+            </div>
+
+            <div class="header__actions">
+                <button type="button" class="header__icon-btn" id="reset-btn" title="Reiniciar datos" aria-label="Reiniciar datos">
+                    <span aria-hidden="true">&#8634;</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="app__body">
+            <aside class="sidebar" role="complementary" aria-label="Navegación y filtros">
+                <div class="sidebar__section">
+                    <p class="sidebar__heading">Notas</p>
+                    <p class="sidebar__subtitle">Espacio Personal</p>
+                </div>
+
+                <nav class="sidebar__nav" aria-label="Navegación principal">
+                    <ul class="nav">
+                        <li class="nav__item">
+                            <button type="button" class="nav__link nav__link--active" data-view="all">
+                                <span class="nav__icon" aria-hidden="true">&#128196;</span>
+                                <span class="nav__text">Todas las notas</span>
+                            </button>
+                        </li>
+                        <li class="nav__item">
+                            <button type="button" class="nav__link" data-view="favorites">
+                                <span class="nav__icon" aria-hidden="true">&#9733;</span>
+                                <span class="nav__text">Favoritas</span>
+                            </button>
+                        </li>
+                        <li class="nav__item">
+                            <button type="button" class="nav__link" data-view="trash">
+                                <span class="nav__icon" aria-hidden="true">&#128465;</span>
+                                <span class="nav__text">Papelera</span>
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="sidebar__section">
+                    <p class="sidebar__heading">Filtro por etiquetas</p>
+                    <div class="tag-filter" id="tag-filter" aria-label="Filtro por etiquetas">
+                        <p class="tag-filter__empty">Todavía no hay etiquetas.</p>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="workspace" role="main">
+                <section class="workspace__header">
+                    <div class="workspace__intro">
+                        <h2 class="workspace__title">Mi Espacio</h2>
+                        <p class="workspace__subtitle" id="workspace-subtitle">0 notas activas.</p>
+                    </div>
+                    <div class="workspace__actions">
+                        <button type="button" class="view-toggle" id="view-toggle" aria-label="Cambiar a vista de lista" aria-pressed="false" title="Cambiar vista">
+                            <span class="view-toggle__bar"></span>
+                            <span class="view-toggle__bar"></span>
+                            <span class="view-toggle__bar"></span>
+                        </button>
+                        <button type="button" class="btn btn--primary" id="create-btn">
+                            <span class="btn__icon" aria-hidden="true">+</span>
+                            <span class="btn__text">Crear nueva nota</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="notes notes--grid" id="notes-grid" aria-live="polite">
+                </section>
+
+                <div class="empty-state" id="empty-state" hidden>
+                    <p class="empty-state__title">Aquí todavía no hay notas</p>
+                    <p class="empty-state__text">Crea tu primera nota para comenzar.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true" hidden>
+        <div class="modal__backdrop" data-close-modal></div>
+        <div class="modal__dialog" role="document">
+            <header class="modal__header">
+                <h3 class="modal__title" id="modal-title">Crear nota</h3>
+                <button type="button" class="modal__close" data-close-modal aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </header>
+
+            <form class="modal__form" id="note-form" novalidate>
+                <input type="hidden" id="note-id" name="note-id" value="">
+
+                <div class="form__group">
+                    <label class="form__label" for="note-title">Título</label>
+                    <input
+                        type="text"
+                        class="form__control"
+                        id="note-title"
+                        name="note-title"
+                        maxlength="80"
+                        required
+                    >
+                    <p class="form__error" id="error-title" hidden></p>
+                </div>
+
+                <div class="form__group">
+                    <label class="form__label" for="note-content">Contenido</label>
+                    <textarea
+                        class="form__control form__control--textarea"
+                        id="note-content"
+                        name="note-content"
+                        rows="6"
+                        required
+                    ></textarea>
+                    <p class="form__error" id="error-content" hidden></p>
+                </div>
+
+                <div class="form__group">
+                    <label class="form__label" for="note-tags">Etiquetas</label>
+                    <div class="tags-input">
+                        <input
+                            type="text"
+                            class="form__control"
+                            id="note-tags"
+                            name="note-tags"
+                            placeholder="Escribe una etiqueta y pulsa Enter"
+                            autocomplete="off"
+                        >
+                        <div class="tags-input__list" id="tags-input-list" aria-label="Etiquetas añadidas"></div>
+                    </div>
+                    <p class="form__hint">Pulsa Enter o coma para añadir una etiqueta.</p>
+                </div>
+
+                <div class="form__group">
+                    <span class="form__label">Imagen</span>
+                    <div class="image-field">
+                        <div class="image-field__preview" id="image-field-preview" aria-live="polite"></div>
+                        <div class="image-field__actions">
+                            <button type="button" class="btn btn--secondary btn--small" id="image-clear-btn" hidden>Quitar imagen</button>
+                        </div>
+                    </div>
+
+                    <div class="image-picker" id="image-picker" aria-label="Biblioteca de imágenes">
+                        <section class="image-picker__section">
+                            <h4 class="image-picker__title">Predeterminadas</h4>
+                            <div class="image-picker__grid" id="image-picker-defaults"></div>
+                        </section>
+                        <section class="image-picker__section">
+                            <h4 class="image-picker__title">Tus imágenes</h4>
+                            <div class="image-picker__grid" id="image-picker-user"></div>
+                            <input type="file" id="image-upload-input" accept="image/*" hidden>
+                        </section>
+                    </div>
+                    <p class="form__hint">Elige una imagen predeterminada o sube la tuya (máx. 1.5 MB).</p>
+                </div>
+
+                <footer class="modal__footer">
+                    <button type="button" class="btn btn--secondary" data-close-modal>Cancelar</button>
+                    <button type="submit" class="btn btn--primary">
+                        <span class="btn__text" id="submit-label">Guardar nota</span>
+                    </button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <div class="confirm" id="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text" aria-hidden="true" hidden>
+        <div class="modal__backdrop" data-close-confirm></div>
+        <div class="confirm__dialog" role="document">
+            <h3 class="confirm__title" id="confirm-title">¿Eliminar nota?</h3>
+            <p class="confirm__text" id="confirm-text">Esta acción no se puede deshacer.</p>
+            <div class="confirm__actions">
+                <button type="button" class="btn btn--secondary" data-close-confirm>Cancelar</button>
+                <button type="button" class="btn btn--danger" id="confirm-accept">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/imageLibrary.js"></script>
+    <script src="js/notes.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
